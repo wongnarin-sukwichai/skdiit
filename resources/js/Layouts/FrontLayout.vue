@@ -20,13 +20,18 @@ const { authModal: modal } = useAuthModal(); // 'login' | 'register' | null
 const mobileOpen = ref(false);
 const userMenuOpen = ref(false);
 
-const navItems = [
+// An item with a link in Settings › Website content › Menu (site.menu) opens that site in a new tab instead of
+// our page; the page itself stays reachable by its URL.
+const navItems = computed(() => [
     { href: '/', key: 'home' },
     { href: '/schedule', key: 'schedule' },
     { href: '/submission', key: 'submission' },
     { href: '/important', key: 'important' },
     { href: '/contact', key: 'contact' },
-];
+].map((item) => ({ ...item, external: page.props.site.menu?.[item.key] || null })));
+const linkAttrs = (item) => (item.external
+    ? { href: item.external, target: '_blank', rel: 'noopener' }
+    : { href: url(item.href) });
 
 // A registrant whose last conference year is earlier than the current one
 const joinYear = computed(() => {
@@ -89,19 +94,20 @@ function logout() {
                 </Link>
 
                 <nav class="ml-auto hidden items-center gap-1 lg:flex">
-                    <Link
+                    <component
+                        :is="item.external ? 'a' : Link"
+                        v-bind="linkAttrs(item)"
                         v-for="item in navItems"
                         :key="item.key"
-                        :href="$url(item.href)"
-                        :class="isActive(item.href) ? 'text-gold-400' : 'text-neutral-200 hover:text-gold-300'"
+                        :class="!item.external && isActive(item.href) ? 'text-gold-400' : 'text-neutral-200 hover:text-gold-300'"
                         class="relative px-3 py-2 text-[0.95rem] transition"
                     >
                         {{ t(`nav.${item.key}`) }}
                         <span
-                            :class="isActive(item.href) ? 'opacity-100' : 'opacity-0'"
+                            :class="!item.external && isActive(item.href) ? 'opacity-100' : 'opacity-0'"
                             class="absolute inset-x-2 -bottom-3.25 h-0.5 bg-gold-400 shadow-[0_0_10px_rgba(255,204,41,.9)] transition-opacity"
                         />
-                    </Link>
+                    </component>
                 </nav>
 
                 <div class="ml-auto flex items-center gap-2 lg:ml-4">
@@ -165,15 +171,16 @@ function logout() {
             <Transition name="fade">
                 <div v-if="mobileOpen" class="border-t border-white/10 px-4 pb-4 lg:hidden">
                     <nav class="flex flex-col py-2">
-                        <Link
+                        <component
+                            :is="item.external ? 'a' : Link"
+                            v-bind="linkAttrs(item)"
                             v-for="item in navItems"
                             :key="item.key"
-                            :href="$url(item.href)"
-                            :class="isActive(item.href) ? 'text-gold-400' : 'text-neutral-200'"
+                            :class="!item.external && isActive(item.href) ? 'text-gold-400' : 'text-neutral-200'"
                             class="py-2.5"
                         >
                             {{ t(`nav.${item.key}`) }}
-                        </Link>
+                        </component>
                     </nav>
                     <div class="flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
                         <LangSwitch />

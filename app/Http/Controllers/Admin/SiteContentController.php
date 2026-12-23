@@ -24,6 +24,7 @@ class SiteContentController extends Controller
         'required' => 'validation.required',
         'max' => 'validation.too_long',
         'email' => 'validation.email',
+        'url' => 'validation.url',
         'date_format' => 'validation.date',
         'endDate.after_or_equal' => 'validation.end_after_start',
         'file.mimes' => 'validation.file_type',
@@ -64,6 +65,8 @@ class SiteContentController extends Controller
 
         $rules = match ($page) {
             'home' => self::bilingual('title', 255),
+            // Empty = the menu opens our own page
+            'menu' => ['schedule' => ['nullable', 'url:http,https', 'max:1000'], 'important' => ['nullable', 'url:http,https', 'max:1000']],
             'contact' => [...self::bilingual('lead', 2000), ...self::bilingual('address', 500), ...self::bilingual('hours', 255)],
             'privacy' => self::bilingual('body', 20000),
         };

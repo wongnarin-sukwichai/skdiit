@@ -25,12 +25,13 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 // One form per page; each saves on its own
 const forms = {
     home: useForm(clone(site.value.home)),
+    menu: useForm({ schedule: '', important: '', ...clone(site.value.menu ?? {}) }),
     contact: useForm(clone(site.value.contact)),
     privacy: useForm(clone(site.value.privacy)),
 };
 watch(() => site.value, (value) => {
     for (const page of Object.keys(forms)) {
-        forms[page].defaults(clone(value[page]));
+        forms[page].defaults({ ...(page === 'menu' ? { schedule: '', important: '' } : {}), ...clone(value[page] ?? {}) });
         forms[page].reset();
     }
 });
@@ -94,6 +95,19 @@ const accept = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip';
             <BilingualInput v-model="forms.home.title" field="title" :label="t('admin.website.homeTitle')" :errors="forms.home.errors" />
             <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ t('admin.website.homeHint') }}</p>
             <button type="submit" :class="saveBtn" :disabled="forms.home.processing || !forms.home.isDirty"><Fa icon="floppy-disk" /> {{ t('common.save') }}</button>
+        </form>
+
+        <!-- Menu items that open another site (new tab) instead of our page -->
+        <form :class="box" @submit.prevent="savePage('menu')">
+            <h3 :class="h3"><Fa icon="bars" class="text-gold-500" /> {{ t('admin.website.menu') }}</h3>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ t('admin.website.menuHint') }}</p>
+            <label v-for="key in ['schedule', 'important']" :key="key" class="block space-y-1">
+                <span class="text-sm font-medium">{{ t(`nav.${key}`) }}</span>
+                <input v-model="forms.menu[key]" type="url" :placeholder="t('admin.website.menuPlaceholder', { path: `/${key}` })" :class="[input, border(forms.menu.errors[key])]">
+                <span v-if="forms.menu.errors[key]" class="text-xs text-red-500">{{ t(forms.menu.errors[key]) }}</span>
+            </label>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400"><Fa icon="circle-info" class="mr-1 text-gold-500" /> {{ t('admin.website.menuTextHint') }}</p>
+            <button type="submit" :class="saveBtn" :disabled="forms.menu.processing || !forms.menu.isDirty"><Fa icon="floppy-disk" /> {{ t('common.save') }}</button>
         </form>
 
         <!-- Important dates and the conference-day programme (the public Schedule page) -->

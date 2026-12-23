@@ -30,6 +30,13 @@ class SiteContent
         'home' => [
             'title' => ['th' => 'ระบบลงทะเบียนส่งผลงานวิชาการ', 'en' => 'Academic Paper Registration & Submission'],
         ],
+        // Public menu items that open another site in a new tab instead of our page (2026-12-23): key = nav item,
+        // value = URL; empty = our own page (/schedule and /important stay in the system, only left out of the menu).
+        // A "#:~:text=" link scrolls to that text on the page (text fragment), as the WordPress headings have no id.
+        'menu' => [
+            'schedule' => 'https://library.msu.ac.th/skdiit2027/#:~:text=Paper%20Submission',
+            'important' => 'https://library.msu.ac.th/skdiit2027/#:~:text=Important%20Dates',
+        ],
         'contact' => [
             'lead' => [
                 'th' => 'ติดต่อคณะกรรมการจัดงานสำหรับคำถามเกี่ยวกับการลงทะเบียนหรือการส่งผลงาน',
@@ -76,7 +83,7 @@ Under the Personal Data Protection Act B.E. 2562 (2019) you may ask to see, corr
     ];
 
     /** Sections admin edits from the "Website content" tab (conference has its own tab). */
-    public const PAGES = ['home', 'contact', 'privacy'];
+    public const PAGES = ['home', 'menu', 'contact', 'privacy'];
 
     /** Sections whose value is a list: a saved list replaces the default instead of merging item by item. */
     private const LISTS = ['dates', 'program'];
