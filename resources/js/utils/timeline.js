@@ -33,11 +33,9 @@ export const RULES = [
     ['journalAnswer', 'end', 'notAfter', 'screening', 'end'], // declined or lapsed offers still need screening
     ['review', 'start', 'notBefore', 'screening', 'start'],
     ['review', 'end', 'notBefore', 'screening', 'end'],
-    ['notify', 'start', 'after', 'review', 'end'],
-    ['revision', 'start', 'notBefore', 'notify', 'start'],
-    ['finalDecision', 'end', 'notBefore', 'revision', 'end'],
-    ['finalDecision', 'end', 'before', 'cameraReady', 'end'],
-    ['cameraReady', 'start', 'notBefore', 'notify', 'start'],
+    ['revision', 'start', 'after', 'review', 'end'], // decisions are made by the last review day
+    ['cameraReady', 'end', 'after', 'revision', 'end'], // revisions come in before the last camera-ready files
+    ['cameraReady', 'start', 'after', 'review', 'end'],
     ['cameraReady', 'end', 'before', 'conference', 'start'],
     ['scheduling', 'end', 'before', 'conference', 'start'],
     ['slides', 'start', 'notBefore', 'scheduling', 'start'],

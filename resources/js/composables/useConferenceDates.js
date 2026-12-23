@@ -12,7 +12,6 @@ export function useConferenceDates() {
     const published = (key) => plan.value.find((p) => p.key === key && p.public);
 
     return computed(() => ({
-        notify: published('notify')?.start ?? null,
         cameraReady: published('cameraReady')?.end ?? null,
         conference: site.value.conference?.date ?? null,
     }));

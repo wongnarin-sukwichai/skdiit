@@ -18,7 +18,7 @@ const props = defineProps({
     //   publication?: { cameraReady, presentation: { at, room }, slides, slidesUntil, canUploadSlides } }
     submission: { type: Object, required: true },
     window: { type: Object, required: true }, // { deadline, phase: upcoming|open|closed } (Submission::window())
-    dates: { type: Object, default: () => ({}) }, // public schedule: { notify, cameraReady, conference } (Y-m-d)
+    dates: { type: Object, default: () => ({}) }, // public schedule: { cameraReady, conference } (Y-m-d)
     hadRevision: { type: Boolean, default: false }, // the author sent a revision before (shows the revision step as done)
     message: { type: String, default: null }, // the editor's latest decision message, shown with a revision, acceptance or rejection
     messageFile: { type: Object, default: null }, // { name, url } the editor attached to that decision
@@ -51,7 +51,7 @@ function noteFor({ key, state }) {
         case 'result':
             if (state === 'failed') return note('notAccepted');
             if (state === 'done') return note('accepted');
-            return p.dates.notify ? note('scheduled', { date: date(p.dates.notify) }) : null;
+            return null;
         case 'final': return state === 'done' ? date(pub.value.cameraReady?.at) : (p.dates.cameraReady ? note('within', { date: date(p.dates.cameraReady) }) : null);
         case 'present': return date(pub.value.presentation?.at) ?? date(p.dates.conference);
         default: return null;
@@ -94,7 +94,7 @@ const card = computed(() => {
         }
         return { tone: 'done', icon: 'circle-check', title: 'ready', params: slot };
     }
-    return { tone: 'wait', icon: 'hourglass-half', title: s.value === 'revised' || props.hadRevision ? 'revised' : 'reviewing', params: { date: date(props.dates.notify) }, scheduled: !!props.dates.notify };
+    return { tone: 'wait', icon: 'hourglass-half', title: s.value === 'revised' || props.hadRevision ? 'revised' : 'reviewing' };
 });
 const cardDays = computed(() => daysTo(card.value.due));
 
@@ -221,7 +221,11 @@ const nowStep = computed(() => steps.value.find((x) => ['current', 'failed'].inc
                 <p class="mt-0.5 font-semibold">{{ t(`submissions.journey.card.${card.title}.title`, card.params ?? {}) }}</p>
                 <p class="mt-1 text-sm opacity-90">
                     {{ t(`submissions.journey.card.${card.title}.text`, card.params ?? {}) }}
-                    <template v-if="card.title === 'reviewing' || card.title === 'revised'">{{ card.scheduled ? t('submissions.journey.card.notifyOn', card.params) : t('submissions.journey.card.notifyByEmail') }}</template>
+                </p>
+                <!-- Waiting for a result: it comes by email and the bell; a lost email should not leave the author waiting -->
+                <p v-if="card.title === 'reviewing' || card.title === 'revised'" class="mt-1 text-sm opacity-80">
+                    {{ t('submissions.journey.card.noEmail') }}
+                    <a :href="$url('/contact')" class="font-medium underline underline-offset-2">{{ t('submissions.journey.card.contactStaff') }}</a>
                 </p>
                 <p v-if="card.due" :class="cardDays < 0 ? 'text-red-600 dark:text-red-400' : cardDays <= 3 ? 'text-orange-600 dark:text-orange-300' : 'opacity-80'" class="mt-1.5 text-sm font-medium">
                     <Fa icon="calendar-days" class="mr-1" />

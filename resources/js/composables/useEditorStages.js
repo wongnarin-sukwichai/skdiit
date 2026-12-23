@@ -30,10 +30,11 @@ export function useEditorStages(data) {
             // The stages follow the schedule (Settings › กำหนดการ) for the overview; each opens the matching Submissions tab.
             // Screening counts new papers and revisions sent back after screening alike
             { key: 'screening', icon: 'magnifying-glass', ...dates('screening'), count: tb.screening.count + tb.revisedScreening.count, href: tab(tb.screening.count || !tb.revisedScreening.count ? 'screening' : 'revisedScreening') },
-            { key: 'review', icon: 'user-check', ...review, count: tb.findReviewers.count, href: tab('findReviewers') },
-            // Decisions are due by the notification day; they can start once reviews come in
-            { key: 'decide', icon: 'gavel', start: review.start, end: dates('notify').start, count: data.value.queues.readyToDecide, href: tab('decide') },
-            { key: 'finalDecision', icon: 'rotate', ...dates('finalDecision'), count: data.value.queues.revised, revising: st.revising ?? 0, href: tab('decide') },
+            // Reviewers are appointed during the screening row ("screening and reviewer assignment")
+            { key: 'review', icon: 'user-check', ...dates('screening'), count: tb.findReviewers.count, href: tab('findReviewers') },
+            // Decisions can start once reviews come in and are due by the last day of the review row
+            { key: 'decide', icon: 'gavel', ...review, count: data.value.queues.readyToDecide, href: tab('decide') },
+            { key: 'finalDecision', icon: 'rotate', ...dates('revision'), count: data.value.queues.revised, revising: st.revising ?? 0, href: tab('decide') },
             // Camera-ready files waiting for the editors' check
             { key: 'cameraReady', icon: 'file-circle-check', ...dates('cameraReady'), count: st.cameraReadyToCheck ?? 0, href: tab('awaitingFinal') },
             { key: 'scheduling', icon: 'table-columns', ...dates('scheduling'), count: st.scheduling, href: '/admin/presentations' },
