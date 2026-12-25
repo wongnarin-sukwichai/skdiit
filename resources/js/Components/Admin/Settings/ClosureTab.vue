@@ -66,7 +66,7 @@ function send() {
         <!-- What visitors will read -->
         <div class="space-y-2">
             <p class="text-sm font-medium">{{ t('admin.closure.preview') }}</p>
-            <div class="dark rounded-xl border border-gold-400/25 bg-ink-950 p-6 text-center text-neutral-100">
+            <div class="dark on-light rounded-xl border border-gold-400/25 bg-ink-950 p-6 text-center text-neutral-100">
                 <p class="text-xs tracking-[0.3em] text-gold-400 uppercase">{{ site.conference.shortName }}</p>
                 <p class="mt-2 text-lg font-semibold">{{ t('closed.title') }}</p>
                 <p class="mx-auto mt-2 max-w-xl text-sm whitespace-pre-line text-neutral-300">{{ tr(form.message) || t('closed.defaultMessage', { name: site.conference.shortName }) }}</p>

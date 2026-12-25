@@ -27,12 +27,12 @@ const items = computed(() => [
             v-for="item in items"
             :key="item.icon"
             :href="$url(item.href)"
-            class="flex items-start gap-4 rounded-2xl border border-gold-400/20 bg-ink-900/80 p-6 transition hover:border-gold-400/50"
+            class="front-card flex items-start gap-4 p-6 transition hover:border-gold-500"
         >
-            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-gold-400 text-lg text-black">
+            <span class="front-icon">
                 <Fa :icon="item.icon" />
             </span>
-            <span class="pt-2.5 text-neutral-100">{{ item.value }}</span>
+            <span class="pt-2.5">{{ item.value }}</span>
         </component>
     </section>
 </template>

@@ -33,7 +33,7 @@ const { accessTo } = useModules();
         </dl>
         <p v-if="recipients > 1" class="text-xs text-neutral-400"><Fa icon="circle-info" class="mr-1 text-gold-400" />{{ t('mailPreview.eachOwn') }}</p>
         <!-- Same look as the email itself: Thai first, the button, then English -->
-        <div class="max-h-[40vh] overflow-y-auto rounded-2xl border border-gold-400/30 bg-[#161616] p-5 text-sm leading-relaxed whitespace-pre-line text-neutral-200">
+        <div class="max-h-[40vh] overflow-y-auto rounded-2xl border border-gold-400/30 keep-dark bg-[#161616] p-5 text-sm leading-relaxed whitespace-pre-line text-neutral-200">
             <p>{{ preview.bodyTh }}</p>
             <p class="my-4 text-center"><span class="inline-block rounded-lg bg-gold-400 px-5 py-2 font-semibold text-black">เข้าสู่ระบบ / Open the system</span></p>
             <hr class="my-4 border-white/10">

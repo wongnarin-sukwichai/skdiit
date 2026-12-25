@@ -48,7 +48,9 @@ function logout() {
 </script>
 
 <template>
-    <div class="min-h-screen bg-neutral-100 text-neutral-800 transition-colors duration-300 dark:bg-ink-950 dark:text-neutral-100 print:bg-white print:text-black">
+    <div :class="{ 'admin-light': !isDark }" class="admin-bg min-h-screen bg-neutral-100 text-neutral-800 transition-colors duration-300 dark:bg-ink-950 dark:text-neutral-100 print:bg-white print:text-black">
+        <!-- Same grid as the public site; strength in app.css (.bg-grid-admin, .bg-grid-dark) -->
+        <div :class="isDark ? 'bg-grid-dark' : 'bg-grid-admin'" class="bg-grid pointer-events-none fixed inset-0 print:hidden" aria-hidden="true" />
         <!-- Headbar: black in both themes, as in the design -->
         <header class="dark sticky top-0 z-40 print:hidden flex h-20 items-center gap-3 border-b border-gold-400/20 bg-ink-950 px-4 text-neutral-100 sm:px-6">
             <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -137,7 +139,7 @@ function logout() {
                         :key="item.key"
                         :href="$url(item.href)"
                         :class="isActive(item.href)
-                            ? 'bg-linear-to-r from-gold-400 to-gold-300 font-semibold text-black shadow-[0_0_20px_rgba(255,204,41,.25)]'
+                            ? 'bg-linear-to-r from-gold-400 to-gold-300 font-semibold text-black shadow-[0_0_20px_rgba(255,205,34,.25)]'
                             : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/5'"
                         class="flex items-center gap-3 rounded-lg px-4 py-2.5 transition"
                     >
@@ -158,7 +160,7 @@ function logout() {
             </p>
         </aside>
 
-        <main class="p-4 sm:p-6 lg:ml-80 print:m-0 print:p-0">
+        <main class="relative p-4 sm:p-6 lg:ml-80 print:m-0 print:p-0">
             <!-- The system is closed to everyone but admin (Settings › ปิดระบบ) -->
             <Link v-if="page.props.siteClosed" :href="$url('/admin/settings?tab=closure')" class="mb-4 flex items-center gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 print:hidden dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200">
                 <Fa icon="power-off" /> <span class="flex-1">{{ t('admin.closure.banner') }}</span> <Fa icon="chevron-right" class="text-xs" />

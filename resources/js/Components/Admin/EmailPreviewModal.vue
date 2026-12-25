@@ -43,7 +43,7 @@ watch(() => props.email, (value) => value && (shown.value = value), { immediate:
             <p v-if="shown.password" class="rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-sm text-neutral-300">
                 <Fa icon="lock" class="mr-1 text-gold-400" /> {{ t('admin.notificationsPage.passwordHidden') }}
             </p>
-            <div v-else class="max-h-[55vh] overflow-y-auto rounded-2xl border border-gold-400/30 bg-[#161616] p-6 text-sm leading-relaxed whitespace-pre-line text-neutral-200">
+            <div v-else class="max-h-[55vh] overflow-y-auto rounded-2xl border border-gold-400/30 keep-dark bg-[#161616] p-6 text-sm leading-relaxed whitespace-pre-line text-neutral-200">
                 <p class="mb-4 text-xs tracking-[0.2em] text-gold-400">{{ site.conference.shortName }}</p>
                 <p>{{ shown.bodyTh }}</p>
                 <p v-if="shown.button" class="my-5 text-center">

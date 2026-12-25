@@ -7,7 +7,7 @@ The user communicates in Thai.
 - Laravel 12 (PHP 8.2, XAMPP, MySQL `skdiit_db`) + Inertia v3 (`inertiajs/inertia-laravel` ^3, `@inertiajs/vue3` ^3)
 - Vue 3 `<script setup>`, Vite 6, Tailwind CSS v4 (config lives in `resources/css/app.css`, no tailwind.config.js)
 - Font Awesome via `@fortawesome/vue-fontawesome`, registered globally as `<Fa>`; icons must be added to `resources/js/plugins/fontawesome.js`
-- Font: Mornamchi (Thai, `public/fonts/Mornamchi`, Light/Regular/Bold; `@font-face` in `resources/views/app.blade.php`, not app.css, because under `npm run dev` the CSS comes from Vite and `/fonts/...` would 404; 500→Regular and 600→Bold files; Regular+Bold preloaded). Anuphan/Google Fonts removed 2026-11-11
+- Fonts (2026-12-25): Inter for Latin text and digits (`public/fonts/Inter`, variable woff2, OFL), Mornamchi for Thai (Inter has no Thai, so `--font-sans` falls through to it). Mornamchi ( `public/fonts/Mornamchi`, Light/Regular/Bold; `@font-face` in `resources/views/app.blade.php`, not app.css, because under `npm run dev` the CSS comes from Vite and `/fonts/...` would 404; 500→Regular and 600→Bold files; Regular+Bold preloaded). Anuphan/Google Fonts removed 2026-11-11
 
 ## Commands
 - `php artisan serve` + `npm run dev` — local dev
@@ -41,12 +41,15 @@ The user communicates in Thai.
   - Dates use `formatDate()` (Thai output uses the Buddhist calendar).
   - Server validation errors are translation keys such as `validation.required` (see `AuthController::MESSAGES`).
 - **Theme**:
-  - The public site is always dark: black with gold (`gold-*` and `ink-*` colours in `@theme`). Design reference: `public/img/theme/fontend.png`.
+  - Tones follow library.msu.ac.th/skdiit2027 (2026-12-25): yellow `gold-400` #ffcd22 for fills, brown-gold `gold-700` for text on white, near-black `ink-*`, warm whites `paper-*` (all in `@theme`).
+  - The public site has light (default) and dark mode, toggled in the header (`useFrontTheme()`, localStorage `skdiit-front-theme`, separate from the backend's). Each area below the header carries `themeClass` (`.theme-light` or `.dark`); the header is dark in both. Use the building blocks `front-card`, `front-kicker`, `front-input`, `front-btn`, `front-btn-alt`, `front-icon` (app.css). The Submission menu scrolls to `#submission` on the home page; /submission still opens by URL.
   - The backend has light mode (default) and dark mode, toggled with the `.dark` class on `<html>`. Design references: `public/img/theme/light.png` and `dark.png`.
   - Backend styles must cover both modes, e.g. `bg-white dark:bg-ink-900`.
-  - Areas that are always dark (the public site, the admin headbar, modals) carry a `dark` class so shared components switch to their dark styles.
+  - Areas that are always dark (the public header, the admin headbar) carry a `dark` class so shared components switch to their dark styles.
+  - Modals: write their content in dark-surface colours (`bg-ink-800`, `text-neutral-300`, `border-white/10`); in light mode `.on-light` (app.css, set by `Modal.vue`) swaps those colour variables for light twins. `.keep-dark` inside keeps a part dark (the email previews).
+  - Logo: `public/img/logo.png` (yellow, transparent; only on dark areas) and `public/favicon.png`.
 - **Cursor**: a global rule in `app.css` already gives every clickable element a pointer cursor. No need to add `cursor-pointer` to each element.
 - **Width**: public-site content uses `mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8`.
-- **Background**: `public/img/bg/bg.png`, set in `FrontLayout.vue`. Mobile uses a dimmed band at the top; desktop uses the full page.
+- **Background**: `bg-light-neutral.jpg` / `bg-dark-neutral.jpg` in `public/img/bg`, drawn by `Components/Front/PageBackground.vue` (public layout and the Closed page) with a grid over it: size and strength are `--grid-size` / `--grid-strength` in `.bg-grid` / `.bg-grid-dark` (app.css). The backend has the grid only (no picture), `.bg-grid-admin` in light mode, drawn in AdminLayout. The old `bg.png` is unused.
 - **Sub-path hosting** (production is https://golden.msu.ac.th/skdiit, 2026-11-17): the blade writes `<meta name="base-path">` (`request()->getBaseUrl()`, empty on localhost) and `resources/js/utils/url.js` adds it. Inertia visits and `fetch()` get it automatically (`http.onRequest` + fetch wrapper in `app.js`), so `router.post('/admin/...')` stays as is; every template `href`/`src` must go through `$url()` (`:href="$url('/admin')"`, `:href="$url(item.href)"`), CSS/inline images too (no `url('/img/...')` or `bg-[url(...)]`), blade files use `asset()`, and compare routes with `stripBase(page.url)`. Server .env: `APP_URL=https://golden.msu.ac.th/skdiit`, `SESSION_PATH=/skdiit`, `SESSION_COOKIE=skdiit_session` (other apps share the domain). Test locally under a sub-path at http://localhost/skdiit/public/. **No caches on the server** (2026-11-17): `route:cache` / `optimize` make the home page `/skdiit/` answer 405 (compiled routes trim the trailing slash; reproduced locally), and `config:cache` through the docker `artisan` service (project at `/var/www/html`) stores paths the `php` service (project at `/var/www/html/skdiit`) cannot use → 500. Use the `artisan` service only for migrate/seed/clear; if a config cache is wanted, run it in the php container: `docker-compose exec php php /var/www/html/skdiit/artisan config:cache`.
 - **Tailwind v4**: use canonical class names (`bg-linear-to-r`, `h-130`, `bg-top-right`) rather than the v3 or arbitrary forms.

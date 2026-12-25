@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
+import SubmissionSteps from '@/Components/Front/SubmissionSteps.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { useI18n } from '@/i18n';
 import { useRegistrantTable } from '@/composables/useRegistrantTable';
@@ -35,106 +36,63 @@ const { form, perPage, page, total, lastPage, rows, search, reset } = useRegistr
     <Head :title="t('nav.home')" />
 
     <!-- Hero -->
-    <!-- The building / SKDIIT 2027 emblem comes from the page background (FrontLayout) -->
-    <section class="relative">
-        <div class="mx-auto max-w-[1600px] px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-14">
-            <div class="lg:max-w-[60%]">
-                <p class="mb-3 text-xs font-semibold tracking-[0.35em] text-gold-400 uppercase sm:text-sm">{{ t('hero.kicker', { name: conference.shortName }) }}</p>
-                <h1 class="text-3xl leading-tight font-bold text-white [text-shadow:0_2px_12px_rgba(0,0,0,.8)] sm:text-5xl">{{ tr(site.home.title) }}</h1>
-                <p class="mt-3 text-lg text-neutral-200 [text-shadow:0_1px_8px_rgba(0,0,0,.9)] sm:text-xl">{{ tr(conference.fullName) }}</p>
-
-                <!-- Auth shortcuts for mobile/tablet; on desktop they live in the header -->
-                <div v-if="!user" class="mt-5 grid grid-cols-2 gap-3 sm:flex lg:hidden">
-                    <button
-                        class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gold-400/70 bg-black/40 px-5 py-2.5 text-sm text-white transition hover:bg-gold-400/10"
-                        @click="openLogin"
-                    >
-                        <Fa :icon="['far', 'user']" /> {{ t('auth.login') }}
-                    </button>
-                    <button
-                        class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gold-400 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-gold-300"
-                        @click="openRegister"
-                    >
-                        <Fa icon="user-plus" /> {{ t('auth.register') }}
-                    </button>
-                </div>
-
-                <ul class="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-sm text-neutral-200">
-                    <li class="flex items-center gap-2">
-                        <Fa icon="calendar-days" class="text-lg text-gold-400" />
-                        {{ conferenceDays }}
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <Fa icon="location-dot" class="text-lg text-gold-400" />
-                        {{ tr(conference.venue) }}
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <Fa :icon="['far', 'file-lines']" class="text-lg text-gold-400" />
-                        {{ t('hero.online') }}
-                    </li>
-                </ul>
-            </div>
+    <section class="mx-auto max-w-[1600px] px-4 pt-12 pb-12 sm:px-6 lg:px-8">
+        <p class="front-kicker">{{ t('hero.kicker', { name: conference.shortName }) }}</p>
+        <h1 class="mt-4 max-w-4xl text-3xl leading-tight font-bold sm:text-5xl">{{ tr(site.home.title) }}</h1>
+        <p class="mt-3 text-lg text-neutral-600 dark:text-neutral-300 sm:text-xl">{{ tr(conference.fullName) }}</p>
+        <ul class="mt-6 flex flex-wrap gap-3 text-sm">
+            <li class="flex items-center gap-2 rounded-full border border-gold-300/70 bg-white dark:border-gold-400/30 dark:bg-ink-900 px-4 py-2"><Fa icon="calendar-days" class="text-gold-700 dark:text-gold-400" />{{ conferenceDays }}</li>
+            <li class="flex items-center gap-2 rounded-full border border-gold-300/70 bg-white dark:border-gold-400/30 dark:bg-ink-900 px-4 py-2"><Fa icon="location-dot" class="text-gold-700 dark:text-gold-400" />{{ tr(conference.venue) }}</li>
+            <li class="flex items-center gap-2 rounded-full border border-gold-300/70 bg-white dark:border-gold-400/30 dark:bg-ink-900 px-4 py-2"><Fa :icon="['far', 'file-lines']" class="text-gold-700 dark:text-gold-400" />{{ t('hero.online') }}</li>
+        </ul>
+        <div v-if="!user" class="mt-7 flex flex-wrap gap-3">
+            <button type="button" class="front-btn" @click="openRegister"><Fa icon="user-plus" /> {{ t('auth.register') }}</button>
+            <button type="button" class="front-btn-alt" @click="openLogin"><Fa :icon="['far', 'user']" /> {{ t('auth.login') }}</button>
         </div>
     </section>
 
     <!-- Registrant list -->
-    <section class="mx-auto max-w-[1600px] px-4 pb-6 sm:px-6 lg:px-8">
-        <div class="relative rounded-2xl border border-gold-400/25 bg-ink-900/90 p-4 shadow-[0_0_50px_rgba(245,184,0,.08)] backdrop-blur sm:p-6">
+    <section class="mx-auto max-w-[1600px] px-4 pb-14 sm:px-6 lg:px-8">
+        <div class="front-card p-4 sm:p-6">
             <div class="mb-5 flex flex-col gap-4 xl:flex-row xl:items-center">
                 <div class="flex items-center gap-4 xl:mr-auto">
-                    <Fa icon="users" class="text-4xl text-gold-400" />
+                    <span class="front-icon"><Fa icon="users" /></span>
                     <div>
-                        <h2 class="text-2xl font-bold text-white">{{ t('registrants.title') }}</h2>
-                        <p class="text-sm text-neutral-400">{{ t('registrants.subtitle') }}</p>
+                        <h2 class="text-2xl font-bold">{{ t('registrants.title') }}</h2>
+                        <p class="text-sm text-neutral-600 dark:text-neutral-300">{{ t('registrants.subtitle') }}</p>
                     </div>
                 </div>
-
                 <form class="grid gap-3 sm:grid-cols-2 xl:flex" @submit.prevent="search">
                     <label class="relative">
-                        <Fa icon="magnifying-glass" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500" />
-                        <input
-                            v-model="form.name"
-                            :placeholder="t('registrants.searchName')"
-                            class="w-full rounded-lg border border-white/10 bg-ink-800 py-2.5 pr-3 pl-10 text-sm outline-none focus:border-gold-400 xl:w-64"
-                        >
+                        <Fa icon="magnifying-glass" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" />
+                        <input v-model="form.name" :placeholder="t('registrants.searchName')" class="front-input">
                     </label>
                     <label class="relative">
-                        <Fa icon="building-columns" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500" />
-                        <input
-                            v-model="form.affiliation"
-                            :placeholder="t('registrants.searchAffiliation')"
-                            class="w-full rounded-lg border border-white/10 bg-ink-800 py-2.5 pr-3 pl-10 text-sm outline-none focus:border-gold-400 xl:w-64"
-                        >
+                        <Fa icon="building-columns" class="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-500 dark:text-neutral-400" />
+                        <input v-model="form.affiliation" :placeholder="t('registrants.searchAffiliation')" class="front-input">
                     </label>
-                    <button type="submit" class="flex items-center justify-center gap-2 rounded-lg bg-gold-400 px-6 py-2.5 font-semibold text-black transition hover:bg-gold-300">
-                        <Fa icon="magnifying-glass" /> {{ t('registrants.search') }}
-                    </button>
-                    <button type="button" class="flex items-center justify-center gap-2 rounded-lg border border-white/20 px-6 py-2.5 transition hover:border-gold-400" @click="reset">
-                        <Fa icon="arrow-rotate-right" /> {{ t('registrants.reset') }}
-                    </button>
+                    <button type="submit" class="front-btn"><Fa icon="magnifying-glass" /> {{ t('registrants.search') }}</button>
+                    <button type="button" class="front-btn-alt" @click="reset"><Fa icon="arrow-rotate-right" /> {{ t('registrants.reset') }}</button>
                 </form>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-white/10">
+            <div class="overflow-x-auto rounded-xl border border-paper-300 dark:border-white/10">
                 <table class="w-full min-w-[760px] text-sm">
-                    <thead class="bg-gold-400 text-left text-black">
+                    <thead class="bg-ink-950 text-left dark:bg-gold-950 text-gold-400">
                         <tr>
-                            <th class="px-4 py-3 font-semibold">{{ t('registrants.no') }}</th>
-                            <th class="px-4 py-3 font-semibold">{{ t('registrants.name') }}</th>
-                            <th class="px-4 py-3 font-semibold">{{ t('registrants.affiliation') }}</th>
-                            <th class="px-4 py-3 font-semibold">{{ t('registrants.registeredAt') }}</th>
+                            <th v-for="key in ['no', 'name', 'affiliation', 'registeredAt']" :key="key" class="px-4 py-3 font-semibold">{{ t(`registrants.${key}`) }}</th>
                         </tr>
                     </thead>
                     <Transition name="fade" mode="out-in">
-                        <tbody :key="`${page}-${perPage}-${total}`" class="divide-y divide-white/5">
-                            <tr v-for="row in rows" :key="row.id" class="transition odd:bg-white/[0.02] hover:bg-gold-400/5">
-                                <td class="px-4 py-2.5 text-neutral-400">{{ row.no }}</td>
-                                <td class="px-4 py-2.5 whitespace-nowrap text-white">{{ row.name }}</td>
-                                <td class="px-4 py-2.5 text-neutral-200">{{ affiliationOf(row) }}</td>
-                                <td class="px-4 py-2.5 whitespace-nowrap text-neutral-300">{{ formatDate(row.registeredAt) }}</td>
+                        <tbody :key="`${page}-${perPage}-${total}`" class="divide-y divide-paper-200 dark:divide-white/5">
+                            <tr v-for="row in rows" :key="row.id" class="transition even:bg-paper-100 hover:bg-gold-50 dark:even:bg-white/3 dark:hover:bg-gold-400/10">
+                                <td class="px-4 py-2.5 text-neutral-500 dark:text-neutral-400">{{ row.no }}</td>
+                                <td class="px-4 py-2.5 font-medium whitespace-nowrap">{{ row.name }}</td>
+                                <td class="px-4 py-2.5 text-neutral-700 dark:text-neutral-200">{{ affiliationOf(row) }}</td>
+                                <td class="px-4 py-2.5 whitespace-nowrap text-neutral-600 dark:text-neutral-300">{{ formatDate(row.registeredAt) }}</td>
                             </tr>
                             <tr v-if="!rows.length">
-                                <td colspan="4" class="px-4 py-12 text-center text-neutral-400">{{ t('registrants.empty') }}</td>
+                                <td colspan="4" class="px-4 py-12 text-center text-neutral-500 dark:text-neutral-400">{{ t('registrants.empty') }}</td>
                             </tr>
                         </tbody>
                     </Transition>
@@ -142,9 +100,9 @@ const { form, perPage, page, total, lastPage, rows, search, reset } = useRegistr
             </div>
 
             <div class="mt-5 flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <div class="flex items-center gap-3 text-sm text-neutral-400">
+                <div class="flex items-center gap-3 text-sm text-neutral-600 dark:text-neutral-300">
                     {{ t('registrants.show') }}
-                    <select v-model.number="perPage" class="rounded-md border border-white/15 bg-ink-800 px-3 py-1.5 text-white outline-none focus:border-gold-400">
+                    <select v-model.number="perPage" class="rounded-md border border-paper-400 bg-white dark:border-white/15 dark:bg-ink-800 px-3 py-1.5 text-ink-950 dark:text-white outline-none focus:border-gold-500">
                         <option v-for="n in [10, 25, 50]" :key="n" :value="n">{{ n }}</option>
                     </select>
                     {{ t('registrants.ofTotal', { total: formatNumber(total) }) }}
@@ -152,5 +110,12 @@ const { form, perPage, page, total, lastPage, rows, search, reset } = useRegistr
                 <Pagination v-model="page" :last-page="lastPage" />
             </div>
         </div>
+    </section>
+
+    <!-- How to submit: the Submission menu scrolls here (FrontLayout) -->
+    <section id="submission" class="scroll-mt-24 mx-auto max-w-[1600px] px-4 pb-14 sm:px-6 lg:px-8">
+        <p class="front-kicker">{{ t('submission.stepsTitle') }}</p>
+        <h2 class="mt-3 mb-6 text-3xl font-bold">{{ t('submission.title') }}</h2>
+        <SubmissionSteps />
     </section>
 </template>

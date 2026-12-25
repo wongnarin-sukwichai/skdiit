@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 import LangSwitch from '@/Components/LangSwitch.vue';
+import PageBackground from '@/Components/Front/PageBackground.vue';
+import ThemeToggle from '@/Components/Front/ThemeToggle.vue';
 import FlashToast from '@/Components/FlashToast.vue';
 import ImpersonationBanner from '@/Components/ImpersonationBanner.vue';
 import LoginModal from '@/Components/Front/LoginModal.vue';
@@ -10,6 +12,7 @@ import RegisterModal from '@/Components/Front/RegisterModal.vue';
 import MyDetailsModal from '@/Components/Front/MyDetailsModal.vue';
 import { useI18n } from '@/i18n';
 import { useAuthModal } from '@/composables/useAuthModal';
+import { useFrontTheme } from '@/composables/useFrontTheme';
 import { stripBase, url } from '@/utils/url';
 
 const page = usePage();
@@ -17,6 +20,7 @@ const { t } = useI18n();
 
 const user = computed(() => page.props.auth.user);
 const { authModal: modal } = useAuthModal(); // 'login' | 'register' | null
+const { isDark, themeClass } = useFrontTheme();
 const mobileOpen = ref(false);
 const userMenuOpen = ref(false);
 
@@ -33,6 +37,23 @@ const linkAttrs = (item) => (item.external
     ? { href: item.external, target: '_blank', rel: 'noopener' }
     : { href: url(item.href) });
 
+// Submission is a section of the home page (id="submission"): scroll to it, from any page. /submission still opens by its URL.
+function onNavClick(event, item) {
+    if (item.external || item.key !== 'submission' || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    event.stopImmediatePropagation(); // no visit to /submission
+    const wait = mobileOpen.value ? 300 : 0; // let the mobile menu close first, it pushes the page down
+    mobileOpen.value = false;
+    if (document.getElementById('submission')) setTimeout(scrollToSubmission, wait);
+    else router.visit('/', { onSuccess: () => scrollToSubmission() });
+}
+// The page fades in, so its section may take a moment to appear
+function scrollToSubmission(tries = 30) {
+    const section = document.getElementById('submission');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (tries) setTimeout(() => scrollToSubmission(tries - 1), 100);
+}
+
 // A registrant whose last conference year is earlier than the current one
 const joinYear = computed(() => {
     const user = page.props.auth.user;
@@ -40,7 +61,6 @@ const joinYear = computed(() => {
 });
 const path = computed(() => stripBase(page.url.split('?')[0]));
 const isActive = (href) => (href === '/' ? path.value === '/' : path.value.startsWith(href));
-const bgImage = `background-image: url('${url('/img/bg/bg.png')}')`;
 
 // Close menus whenever the page changes
 watch(() => page.url, () => {
@@ -72,35 +92,24 @@ function logout() {
 </script>
 
 <template>
-    <!-- The public site is always dark; .dark scopes shared components to their dark styles -->
-    <div class="front-bg dark relative isolate flex min-h-screen flex-col text-neutral-100">
-        <!-- Page background image: adjust its strength with opacity-* (e.g. opacity-60) -->
-        <!-- Mobile/tablet: dimmed band at the top that fades into black, so the hero text stays readable -->
-        <div
-            class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-130 bg-cover bg-top-right bg-no-repeat opacity-35 mask-b-from-40% lg:hidden"
-            :style="bgImage"
-            aria-hidden="true"
-        />
-        <!-- Desktop: full-page background -->
-        <div
-            class="pointer-events-none fixed inset-0 -z-10 hidden bg-cover bg-top-right bg-no-repeat opacity-100 lg:block"
-            :style="bgImage"
-            aria-hidden="true"
-        />
-        <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-950/85 backdrop-blur">
+    <!-- Light (default) and dark mode: the header is dark in both; each area below it carries themeClass -->
+    <div :class="isDark ? 'bg-ink-950' : 'bg-paper-50'" class="relative isolate flex min-h-screen flex-col">
+        <PageBackground />
+        <header class="dark sticky top-0 z-40 border-b border-white/10 bg-ink-950/95 text-neutral-100 backdrop-blur">
             <div class="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
                 <Link :href="$url('/')" class="shrink-0" aria-label="SKDIIT home">
                     <Logo />
                 </Link>
 
-                <nav class="ml-auto hidden items-center gap-1 lg:flex">
+                <nav class="ml-auto hidden items-center lg:flex xl:gap-1">
                     <component
                         :is="item.external ? 'a' : Link"
                         v-bind="linkAttrs(item)"
                         v-for="item in navItems"
                         :key="item.key"
+                        @click.capture="onNavClick($event, item)"
                         :class="!item.external && isActive(item.href) ? 'text-gold-400' : 'text-neutral-200 hover:text-gold-300'"
-                        class="relative px-3 py-2 text-[0.95rem] transition"
+                        class="relative px-2 py-2 text-[0.95rem] transition xl:px-3"
                     >
                         {{ t(`nav.${item.key}`) }}
                         <span
@@ -112,6 +121,7 @@ function logout() {
 
                 <div class="ml-auto flex items-center gap-2 lg:ml-4">
                     <LangSwitch class="hidden sm:inline-flex" />
+                    <ThemeToggle />
 
                     <Transition name="fade" mode="out-in">
                         <div v-if="!user" key="guest" class="hidden items-center gap-2 sm:flex">
@@ -176,6 +186,7 @@ function logout() {
                             v-bind="linkAttrs(item)"
                             v-for="item in navItems"
                             :key="item.key"
+                            @click.capture="onNavClick($event, item)"
                             :class="!item.external && isActive(item.href) ? 'text-gold-400' : 'text-neutral-200'"
                             class="py-2.5"
                         >
@@ -199,15 +210,15 @@ function logout() {
         </header>
 
         <!-- Signed up in an earlier conference year: join this one -->
-        <div v-if="joinYear && page.props.registration?.state === 'open'" class="border-b border-gold-400/30 bg-gold-400/10">
+        <div v-if="joinYear && page.props.registration?.state === 'open'" :class="themeClass" class="border-b border-gold-500/40 bg-gold-400/20">
             <div class="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-4 py-3 text-sm sm:px-6 lg:px-8">
-                <Fa icon="calendar-days" class="text-gold-400" />
-                <span class="flex-1 text-neutral-100">{{ t('auth.joinYear', { name: page.props.site.conference.shortName }) }}</span>
+                <Fa icon="calendar-days" class="text-gold-700 dark:text-gold-400" />
+                <span class="flex-1">{{ t('auth.joinYear', { name: page.props.site.conference.shortName }) }}</span>
                 <button class="rounded-lg bg-gold-400 px-4 py-2 font-semibold text-black transition hover:bg-gold-300" @click="router.post('/join-year', {}, { preserveScroll: true })">{{ t('auth.joinYearButton') }}</button>
             </div>
         </div>
 
-        <main class="flex-1">
+        <main :class="themeClass" class="flex-1">
             <Transition name="fade" mode="out-in">
                 <div :key="page.component">
                     <slot />
@@ -215,11 +226,11 @@ function logout() {
             </Transition>
         </main>
 
-        <footer class="mx-auto flex w-full max-w-[1600px] items-center gap-4 px-4 py-6 text-sm text-neutral-400 sm:px-6 lg:px-8">
+        <footer :class="isDark ? 'text-neutral-400' : 'text-neutral-600'" class="mx-auto flex w-full max-w-[1600px] items-center gap-4 px-4 py-6 text-sm sm:px-6 lg:px-8">
             <span class="glow-line flex-1" />
             <span class="text-center">
                 {{ t('brand.credit') }}
-                <Link :href="$url('/privacy')" class="ml-2 whitespace-nowrap text-neutral-400 underline hover:text-gold-400">{{ t('privacy.title') }}</Link>
+                <Link :href="$url('/privacy')" class="ml-2 whitespace-nowrap underline hover:text-gold-500">{{ t('privacy.title') }}</Link>
             </span>
             <span class="glow-line flex-1" />
         </footer>
@@ -227,7 +238,7 @@ function logout() {
         <LoginModal :show="modal === 'login'" @close="setModal(null)" @switch="setModal('register')" />
         <RegisterModal :show="modal === 'register'" @close="setModal(null)" @switch="setModal('login')" />
         <MyDetailsModal :show="myDetailsOpen" @close="myDetailsOpen = false" />
-        <FlashToast />
+        <FlashToast :class="themeClass" />
         <ImpersonationBanner />
     </div>
 </template>

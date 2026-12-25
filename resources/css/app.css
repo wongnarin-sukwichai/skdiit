@@ -5,30 +5,40 @@
 @source "../**/*.js";
 @source "../**/*.vue";
 
-/* Site font: Mornamchi, its @font-face rules are in resources/views/app.blade.php (so /fonts/... is the Laravel server) */
+/* Site fonts: Inter (Latin, digits) then Mornamchi (Thai); the @font-face rules are in resources/views/app.blade.php (so /fonts/... is the Laravel server) */
 /* Admin dark mode is toggled with the .dark class on <html> */
-@custom-variant dark (&:where(.dark, .dark *));
+/* .theme-light keeps shared components light inside a .dark area */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.theme-light, .theme-light *)));
 
 @theme {
-    --font-sans: 'Mornamchi', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', 'Mornamchi', ui-sans-serif, system-ui, sans-serif;
 
-    /* SKDIIT brand gold */
-    --color-gold-50: #fffbea;
+    /* SKDIIT brand gold, in the tones of library.msu.ac.th/skdiit2027 (2026-12-25) */
+    --color-gold-50: #fff9e6;
     --color-gold-100: #fff3c4;
     --color-gold-200: #ffe58a;
     --color-gold-300: #ffd84d;
-    --color-gold-400: #ffcc29;
-    --color-gold-500: #f5b800;
-    --color-gold-600: #d49b00;
-    --color-gold-700: #a87700;
+    --color-gold-400: #ffcd22;
+    --color-gold-500: #d9a400;
+    --color-gold-600: #a37a0c;
+    --color-gold-700: #806315;
+    --color-gold-800: #5f490e;
+    --color-gold-950: #2a2618;
 
     /* Near-black surfaces */
-    --color-ink-950: #070707;
-    --color-ink-900: #0e0e0e;
-    --color-ink-850: #141414;
-    --color-ink-800: #1a1a1a;
-    --color-ink-700: #262626;
-    --color-ink-600: #3a3a3a;
+    --color-ink-950: #0b0c0e;
+    --color-ink-900: #17181c;
+    --color-ink-850: #1b1c21;
+    --color-ink-800: #202126;
+    --color-ink-700: #2b2c32;
+    --color-ink-600: #3d3e46;
+
+    /* Warm whites: light page, zebra rows, lines, field borders */
+    --color-paper-50: #fdfdfb;
+    --color-paper-100: #faf9f5;
+    --color-paper-200: #eeebe1;
+    --color-paper-300: #e8e4d8;
+    --color-paper-400: #dedbd0;
 }
 
 /* Tailwind v4 dropped the pointer cursor on buttons; restore it for everything clickable */
@@ -51,7 +61,77 @@
 }
 
 html { scroll-behavior: smooth; }
-body { background: var(--color-ink-950); }
+body { background: var(--color-paper-50); }
+html.dark body { background: var(--color-ink-950); }
+
+/* ---- Public site building blocks (light and dark) ---- */
+@layer components {
+    .front-card { @apply rounded-2xl border border-paper-300 bg-white shadow-[0_8px_30px_rgba(25,25,22,.06)] dark:border-white/10 dark:bg-ink-900/95 dark:shadow-[0_8px_30px_rgba(0,0,0,.35)]; }
+    .front-kicker { @apply flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-gold-700 uppercase before:h-0.5 before:w-7 before:shrink-0 before:bg-gold-400 dark:text-gold-400; }
+    .front-input { @apply w-full rounded-lg border border-paper-400 bg-white py-2.5 pr-3 pl-10 text-sm text-ink-950 outline-none placeholder:text-neutral-500 focus:border-gold-500 focus:ring-3 focus:ring-gold-400/25 dark:border-white/15 dark:bg-ink-800 dark:text-white dark:placeholder:text-neutral-400; }
+    .front-btn { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-linear-to-br from-[#ffe077] to-gold-400 px-6 py-2.5 font-semibold text-ink-950 transition hover:brightness-95; }
+    .front-btn-alt { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-paper-400 bg-white px-6 py-2.5 text-ink-950 transition hover:border-gold-500 hover:bg-gold-50 dark:border-white/15 dark:bg-ink-800 dark:text-white dark:hover:bg-gold-950; }
+    .front-icon { @apply grid size-12 shrink-0 place-items-center rounded-xl bg-linear-to-br from-[#ffe99a] to-[#ffd95a] text-lg text-ink-950; }
+}
+
+/* ---- Backend, light mode: warm greys and a soft gold corner ---- */
+.admin-light {
+    --color-neutral-50: #faf9f5;
+    --color-neutral-100: #f6f5f0;
+    --color-neutral-200: #e8e4d8;
+    --color-neutral-300: #d8d4c6;
+}
+@media screen {
+    .admin-bg { background-image: radial-gradient(900px 480px at 100% 80px, rgb(255 205 34 / .10), transparent 70%); background-attachment: fixed; }
+}
+
+/* ---- Dialogs in light mode ----
+   Dialogs are written with dark-surface colours (bg-ink-*, text-neutral-300, border-white/10...). .on-light swaps those
+   colour variables for light twins, so every dialog follows the mode; .keep-dark inside it (the email look) stays dark. */
+.on-light {
+    --color-ink-950: #fdfdfb;
+    --color-ink-900: #ffffff;
+    --color-ink-850: #faf9f5;
+    --color-ink-800: #faf9f5;
+    --color-ink-700: #f0eee6;
+    --color-ink-600: #dedbd0;
+    --color-white: #101114;
+    --color-neutral-100: #15171a;
+    --color-neutral-200: #2c2e33;
+    --color-neutral-300: #45474d;
+    --color-neutral-400: #5f6167;
+    --color-neutral-500: #73757b;
+    --color-red-200: #991b1b;
+    --color-red-300: #b91c1c;
+    --color-red-400: #dc2626;
+    --color-amber-200: #92400e;
+    --color-amber-300: #92400e;
+    --color-amber-400: #b45309;
+    --color-orange-200: #9a3412;
+    --color-orange-300: #9a3412;
+    --color-emerald-200: #065f46;
+    --color-emerald-300: #047857;
+    --color-emerald-400: #047857;
+    --color-sky-200: #075985;
+    --color-sky-300: #0369a1;
+    --color-sky-400: #0369a1;
+    --color-violet-200: #5b21b6;
+    --color-violet-300: #6d28d9;
+}
+.keep-dark {
+    --color-ink-900: #17181c;
+    --color-ink-800: #202126;
+    --color-white: #fff;
+    --color-neutral-100: #f5f5f5;
+    --color-neutral-200: #e5e5e5;
+    --color-neutral-300: #d4d4d4;
+    --color-neutral-400: #a3a3a3;
+    color: var(--color-neutral-100);
+}
+/* Yellow stays for fills; as text on white it becomes brown-gold. White text on solid colours stays white. */
+.on-light :is(.text-gold-200, .text-gold-300, .text-gold-400, [class~='dark:text-gold-200'], [class~='dark:text-gold-300'], [class~='dark:text-gold-400']):not(.keep-dark *),
+.on-light :is([class~='hover:text-gold-300'], [class~='hover:text-gold-400'], [class~='dark:hover:text-gold-400']):hover:not(.keep-dark *) { color: var(--color-gold-700); }
+.on-light :is(.bg-red-500, .bg-red-600, .bg-emerald-500, .bg-emerald-600, .bg-amber-500).text-white { color: #fff; }
 
 /* ---- Transitions ---- */
 .fade-enter-active,
@@ -76,13 +156,22 @@ body { background: var(--color-ink-950); }
     color: transparent;
 }
 
-.front-bg {
+/* Grid lines over the public page background. Adjust here: */
+.bg-grid {
+    --grid-strength: 1.8%; /* line strength: lower = fainter, 0% = no grid */
+    --grid-size: 40px;     /* square size on phones */
+    --grid-line: rgb(30 41 70 / var(--grid-strength));
     background:
-        radial-gradient(1200px 500px at 85% -10%, rgba(245, 184, 0, .18), transparent 60%),
-        radial-gradient(800px 600px at -10% 90%, rgba(245, 184, 0, .10), transparent 60%),
-        linear-gradient(rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 44px 44px,
-        linear-gradient(90deg, rgba(255, 255, 255, .025) 1px, transparent 1px) 0 0 / 44px 44px,
-        #070707;
+        linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / var(--grid-size) var(--grid-size),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / var(--grid-size) var(--grid-size);
+}
+@media (min-width: 640px) {
+    .bg-grid { --grid-size: 56px; } /* square size on larger screens */
+}
+.bg-grid-admin { --grid-strength: 3.5%; } /* line strength in the backend, light mode */
+.bg-grid-dark {
+    --grid-strength: 2.5%; /* line strength in dark mode */
+    --grid-line: rgb(255 255 255 / var(--grid-strength));
 }
 
 .gold-streaks {
@@ -98,10 +187,8 @@ body { background: var(--color-ink-950); }
 }
 
 /* Dark scrollbars */
-.dark ::-webkit-scrollbar,
-.front-bg ::-webkit-scrollbar { width: 8px; height: 8px; }
-.dark ::-webkit-scrollbar-thumb,
-.front-bg ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 8px; }
+.dark ::-webkit-scrollbar { width: 8px; height: 8px; }
+.dark ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 8px; }
 
 /* Indeterminate progress bar (a gold strip sliding across), e.g. while the sign-up email is being sent */
 .loading-bar::after {

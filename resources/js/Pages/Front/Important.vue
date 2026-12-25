@@ -21,19 +21,19 @@ const { t, tr } = useI18n();
             v-for="doc in documents"
             :key="doc.id"
             :href="$url(doc.url)"
-            class="flex items-center gap-4 rounded-2xl border border-white/10 bg-ink-900/80 p-5 transition hover:border-gold-400/40"
+            class="front-card flex items-center gap-4 p-5 transition hover:border-gold-500"
         >
-            <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-gold-400/15 text-xl text-gold-400">
+            <span class="front-icon">
                 <Fa icon="file-lines" />
             </span>
             <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium text-white">{{ tr(doc.name) }}</span>
-                <span class="text-xs text-neutral-400">{{ doc.type }} · {{ formatFileSize(doc.size) }}</span>
+                <span class="block truncate font-medium">{{ tr(doc.name) }}</span>
+                <span class="text-xs text-neutral-600 dark:text-neutral-400">{{ doc.type }} · {{ formatFileSize(doc.size) }}</span>
             </span>
-            <span class="flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm">
+            <span class="flex items-center gap-2 rounded-lg border border-paper-400 dark:border-white/20 px-3 py-2 text-sm">
                 <Fa icon="download" /> {{ t('important.download') }}
             </span>
         </a>
-        <p v-if="!documents.length" class="rounded-2xl border border-white/10 bg-ink-900/80 p-8 text-center text-neutral-400 md:col-span-2">{{ t('important.empty') }}</p>
+        <p v-if="!documents.length" class="front-card p-8 text-center text-neutral-600 dark:text-neutral-400 md:col-span-2">{{ t('important.empty') }}</p>
     </section>
 </template>

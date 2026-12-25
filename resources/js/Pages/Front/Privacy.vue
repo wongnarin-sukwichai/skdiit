@@ -14,6 +14,6 @@ const site = useSite();
     <PageHeader icon="lock" :title="t('privacy.title')" />
 
     <section class="mx-auto max-w-[1600px] px-4 pb-12 sm:px-6 lg:px-8">
-        <div class="max-w-4xl rounded-2xl border border-gold-400/20 bg-ink-900/80 p-6 leading-relaxed whitespace-pre-line text-neutral-200 sm:p-8">{{ tr(site.privacy.body) }}</div>
+        <div class="front-card max-w-4xl p-6 leading-relaxed whitespace-pre-line text-neutral-700 dark:text-neutral-200 sm:p-8">{{ tr(site.privacy.body) }}</div>
     </section>
 </template>

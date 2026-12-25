@@ -18,15 +18,16 @@ const dates = computed(() => [...site.value.dates].sort((a, b) => a.date.localeC
     <PageHeader icon="calendar-days" :title="t('schedule.title')" :lead="t('schedule.lead')" />
 
     <section class="mx-auto grid max-w-[1600px] gap-6 px-4 pb-12 sm:px-6 lg:px-8 lg:grid-cols-[1.2fr_1fr]">
-        <ol class="relative space-y-4 border-l-2 border-gold-400/30 pl-6">
-            <li v-for="(item, i) in dates" :key="i" class="relative rounded-xl border border-white/10 bg-ink-900/80 p-4">
-                <span class="absolute top-5 -left-[33px] size-4 rounded-full border-4 border-ink-950 bg-gold-400 shadow-[0_0_10px_rgba(255,204,41,.8)]" />
-                <p class="text-sm font-semibold text-gold-400">{{ formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
-                <p class="text-neutral-100">{{ tr(item.label) }}</p>
+        <ol class="relative space-y-4 border-l-2 border-gold-500/60 pl-6">
+            <li v-for="(item, i) in dates" :key="i" class="front-card relative p-4">
+                <span class="absolute top-5 -left-[33px] size-4 rounded-full border-4 border-white bg-gold-400 dark:border-ink-950 shadow-[0_0_10px_rgba(255,204,41,.8)]" />
+                <p class="text-sm font-semibold text-gold-700 dark:text-gold-400">{{ formatDate(item.date, { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
+                <p>{{ tr(item.label) }}</p>
             </li>
         </ol>
 
-        <div class="h-fit rounded-2xl border border-gold-400/20 bg-ink-900/80 p-6">
+        <!-- The dark accent block, in both modes -->
+        <div class="dark h-fit rounded-2xl border border-gold-700/60 bg-linear-to-bl from-gold-950 via-ink-900 to-ink-950 p-6 text-neutral-200 shadow-lg">
             <h2 class="mb-4 flex items-center gap-2 text-xl font-semibold text-gold-400">
                 <Fa icon="clock" /> {{ t('schedule.program') }}
             </h2>

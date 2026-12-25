@@ -1,11 +1,20 @@
 <script setup>
-import { onBeforeUnmount, watch } from 'vue';
+import { computed, onBeforeUnmount, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import { useFrontTheme } from '@/composables/useFrontTheme';
+import { useTheme } from '@/composables/useTheme';
 
 const props = defineProps({
     show: { type: Boolean, default: false },
     maxWidth: { type: String, default: 'max-w-md' },
 });
 const emit = defineEmits(['close']);
+
+// Dialogs are written in dark colours; in light mode .on-light (app.css) turns those colours into their light twins
+const page = usePage();
+const admin = useTheme();
+const front = useFrontTheme();
+const isDark = computed(() => (page.component.startsWith('Admin/') ? admin : front).isDark.value);
 
 function onKeydown(e) {
     if (e.key === 'Escape' && props.show) emit('close');
@@ -29,8 +38,8 @@ onBeforeUnmount(() => {
                 <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" @click="emit('close')" />
                 <div class="relative flex min-h-full items-center justify-center p-4">
                     <div
-                        :class="maxWidth"
-                        class="modal-panel dark relative w-full overflow-hidden rounded-2xl border border-gold-400/25 bg-ink-900 text-neutral-100 shadow-[0_0_60px_rgba(245,184,0,.15)]"
+                        :class="[maxWidth, isDark ? 'shadow-[0_0_60px_rgba(245,184,0,.15)]' : 'on-light shadow-2xl']"
+                        class="modal-panel dark relative w-full overflow-hidden rounded-2xl border border-gold-400/25 bg-ink-900 text-neutral-100"
                         role="dialog"
                         aria-modal="true"
                     >
