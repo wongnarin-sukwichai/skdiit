@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from '@/i18n';
 
-// "How to submit", on the home page and on /submission
+// "How to submit", on the home page
 const { t } = useI18n();
 </script>
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import Logo from '@/Components/Logo.vue';
 import LangSwitch from '@/Components/LangSwitch.vue';
@@ -37,7 +37,7 @@ const linkAttrs = (item) => (item.external
     ? { href: item.external, target: '_blank', rel: 'noopener' }
     : { href: url(item.href) });
 
-// Submission is a section of the home page (id="submission"): scroll to it, from any page. /submission still opens by its URL.
+// Submission is a section of the home page (id="submission"): scroll to it, from any page. /submission redirects to /#submission.
 function onNavClick(event, item) {
     if (item.external || item.key !== 'submission' || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
@@ -53,6 +53,8 @@ function scrollToSubmission(tries = 30) {
     if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else if (tries) setTimeout(() => scrollToSubmission(tries - 1), 100);
 }
+// Opened by a link to the section: it is not on the page yet when the browser looks for it
+onMounted(() => window.location.hash === '#submission' && scrollToSubmission());
 
 // A registrant whose last conference year is earlier than the current one
 const joinYear = computed(() => {

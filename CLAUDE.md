@@ -42,7 +42,7 @@ The user communicates in Thai.
   - Server validation errors are translation keys such as `validation.required` (see `AuthController::MESSAGES`).
 - **Theme**:
   - Tones follow library.msu.ac.th/skdiit2027 (2026-12-25): yellow `gold-400` #ffcd22 for fills, brown-gold `gold-700` for text on white, near-black `ink-*`, warm whites `paper-*` (all in `@theme`).
-  - The public site has light (default) and dark mode, toggled in the header (`useFrontTheme()`, localStorage `skdiit-front-theme`, separate from the backend's). Each area below the header carries `themeClass` (`.theme-light` or `.dark`); the header is dark in both. Use the building blocks `front-card`, `front-kicker`, `front-input`, `front-btn`, `front-btn-alt`, `front-icon` (app.css). The Submission menu scrolls to `#submission` on the home page; /submission still opens by URL.
+  - The public site has light (default) and dark mode, toggled in the header (`useFrontTheme()`, localStorage `skdiit-front-theme`, separate from the backend's). Each area below the header carries `themeClass` (`.theme-light` or `.dark`); the header is dark in both. Use the building blocks `front-card`, `front-kicker`, `front-input`, `front-btn`, `front-btn-alt`, `front-icon` (app.css). The Submission menu scrolls to `#submission` on the home page; /submission redirects there.
   - The backend has light mode (default) and dark mode, toggled with the `.dark` class on `<html>`. Design references: `public/img/theme/light.png` and `dark.png`.
   - Backend styles must cover both modes, e.g. `bg-white dark:bg-ink-900`.
   - Areas that are always dark (the public header, the admin headbar) carry a `dark` class so shared components switch to their dark styles.

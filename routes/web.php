@@ -41,7 +41,8 @@ use Inertia\Inertia;
 // Home: headline and the public registrant list (this year's registrants, no contact details)
 Route::get('/', fn () => Inertia::render('Front/Home', ['registrants' => fn () => User::publicRegistrants()]))->name('home');
 Route::get('/schedule', fn () => Inertia::render('Front/Schedule', ['presentations' => PresentationController::publicSchedule()]))->name('schedule');
-Route::inertia('/submission', 'Front/Submission')->name('submission');
+// "How to submit" is a section of the home page (2026-12-25); links to the old page land on it (FrontLayout scrolls)
+Route::get('/submission', fn () => redirect('/#submission'))->name('submission');
 // Documents admin uploads (Settings › Website content), downloadable by anyone
 Route::get('/important', fn () => Inertia::render('Front/Important', ['documents' => SiteDocument::ordered()->get()->map->toClient()]))->name('important');
 Route::get('/documents/{siteDocument}', [SiteContentController::class, 'download'])->name('documents.download');
