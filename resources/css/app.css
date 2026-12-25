@@ -5,13 +5,13 @@
 @source "../**/*.js";
 @source "../**/*.vue";
 
-/* Site fonts: Inter (Latin, digits) then Mornamchi (Thai); the @font-face rules are in resources/views/app.blade.php (so /fonts/... is the Laravel server) */
+/* Site font: Mornamchi, its @font-face rules are in resources/views/app.blade.php (so /fonts/... is the Laravel server) */
 /* Admin dark mode is toggled with the .dark class on <html> */
 /* .theme-light keeps shared components light inside a .dark area */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.theme-light, .theme-light *)));
 
 @theme {
-    --font-sans: 'Inter', 'Mornamchi', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Mornamchi', ui-sans-serif, system-ui, sans-serif;
 
     /* SKDIIT brand gold, in the tones of library.msu.ac.th/skdiit2027 (2026-12-25) */
     --color-gold-50: #fff9e6;

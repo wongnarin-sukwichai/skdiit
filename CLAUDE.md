@@ -7,7 +7,7 @@ The user communicates in Thai.
 - Laravel 12 (PHP 8.2, XAMPP, MySQL `skdiit_db`) + Inertia v3 (`inertiajs/inertia-laravel` ^3, `@inertiajs/vue3` ^3)
 - Vue 3 `<script setup>`, Vite 6, Tailwind CSS v4 (config lives in `resources/css/app.css`, no tailwind.config.js)
 - Font Awesome via `@fortawesome/vue-fontawesome`, registered globally as `<Fa>`; icons must be added to `resources/js/plugins/fontawesome.js`
-- Fonts (2026-12-25): Inter for Latin text and digits (`public/fonts/Inter`, variable woff2, OFL), Mornamchi for Thai (Inter has no Thai, so `--font-sans` falls through to it). Mornamchi ( `public/fonts/Mornamchi`, Light/Regular/Bold; `@font-face` in `resources/views/app.blade.php`, not app.css, because under `npm run dev` the CSS comes from Vite and `/fonts/...` would 404; 500→Regular and 600→Bold files; Regular+Bold preloaded). Anuphan/Google Fonts removed 2026-11-11
+- Font: Mornamchi for everything (management decision 2026-12-25 after trying Inter for Latin; do not propose it again) (Thai, `public/fonts/Mornamchi`, Light/Regular/Bold; `@font-face` in `resources/views/app.blade.php`, not app.css, because under `npm run dev` the CSS comes from Vite and `/fonts/...` would 404; 500→Regular and 600→Bold files; Regular+Bold preloaded). Anuphan/Google Fonts removed 2026-11-11
 
 ## Commands
 - `php artisan serve` + `npm run dev` — local dev
